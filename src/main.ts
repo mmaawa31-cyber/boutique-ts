@@ -1,3 +1,4 @@
+import { panierVersTexte, texteVersPanier } from "./outils.ts";
 import { codeValide, resumeCommande } from "./panier.ts";
 import { estTri, trierProduits } from "./outils.ts";
 import type { Tri } from "./types.ts";
@@ -44,38 +45,15 @@ formPromo.addEventListener("submit", (evenement) => {
     : "Code inconnu.";
   afficherPanier();
 });
-
 const CLE_PANIER = "boutique-panier";
-
 function chargerPanier(): LignePanier[] {
-  try {
-    const brut = localStorage.getItem(CLE_PANIER);
-    if (!brut) return [];
-    const donnees: unknown = JSON.parse(brut);
-    if (!Array.isArray(donnees)) return [];
-    const lignes: LignePanier[] = [];
-    for (const item of donnees) {
-      if (typeof item !== "object" || item === null) continue;
-      const { id, quantite } = item as { id?: unknown; quantite?: unknown };
-      const produit = catalogue.find((p) => p.id === id);
-      if (produit && typeof quantite === "number" && quantite > 0) {
-        lignes.push({ produit, quantite });
-      }
-    }
-    return lignes;
-  } catch {
-    return [];
-  }
+  return texteVersPanier(localStorage.getItem(CLE_PANIER), catalogue);
 }
 
 let panier: LignePanier[] = chargerPanier();
 
 function sauvegarderPanier(): void {
-  const donnees = panier.map((ligne) => ({
-    id: ligne.produit.id,
-    quantite: ligne.quantite,
-  }));
-  localStorage.setItem(CLE_PANIER, JSON.stringify(donnees));
+  localStorage.setItem(CLE_PANIER, panierVersTexte(panier));
 }
 
 function creerCarte(produit: Produit): HTMLElement {
