@@ -46,7 +46,14 @@ function creerCarte(produit: Produit): HTMLElement {
 }
 
 function afficherCatalogue(): void {
-  zoneCatalogue.replaceChildren(...catalogue.map(creerCarte));
+  const texte = champRecherche.value.trim().toLowerCase();
+  const categorie = filtreCategorie.value;
+  const produitsFiltres = catalogue.filter((produit) => {
+    const correspondRecherche = produit.nom.toLowerCase().includes(texte);
+    const correspondCategorie = categorie === "Toutes" || produit.categorie === categorie;
+    return correspondRecherche && correspondCategorie;
+  });
+  zoneCatalogue.replaceChildren(...produitsFiltres.map(creerCarte));
 }
 
 function creerLignePanier(ligne: LignePanier): HTMLLIElement {
@@ -70,6 +77,7 @@ function afficherPanier(): void {
   compteur.textContent = String(nombreArticles(panier));
 }
 
-console.log(champRecherche, filtreCategorie);
+champRecherche.addEventListener("input", afficherCatalogue);
+filtreCategorie.addEventListener("change", afficherCatalogue);
 afficherCatalogue();
 afficherPanier();
