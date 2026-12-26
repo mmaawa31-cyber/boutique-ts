@@ -12,6 +12,16 @@ export function ajouterAuPanier(panier: LignePanier[], produit: Produit): LigneP
   );
 }
 
+export function diminuerQuantite(panier: LignePanier[], idProduit: number): LignePanier[] {
+  return panier
+    .map((ligne) =>
+      ligne.produit.id === idProduit
+        ? { ...ligne, quantite: ligne.quantite - 1 }
+        : ligne,
+    )
+    .filter((ligne) => ligne.quantite > 0);
+}
+
 export function retirerDuPanier(panier: LignePanier[], idProduit: number): LignePanier[] {
   return panier.filter((ligne) => ligne.produit.id !== idProduit);
 }

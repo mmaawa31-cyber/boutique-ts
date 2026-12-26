@@ -6,28 +6,43 @@
     <title>Mini-boutique</title>
   </head>
   <body>
-    <header class="entete">
+    <header>
       <h1>Mini-boutique</h1>
       <p>Panier : <span id="compteur">0</span> article(s)</p>
     </header>
-    <main class="page">
+    <main>
       <section>
-        <div class="filtres">
-          <input type="search" id="recherche" placeholder="Rechercher un produit" />
-          <select id="filtre-categorie">
-            <option value="toutes">Toutes</option>
-            <option value="vetements">Vêtements</option>
-            <option value="chaussures">Chaussures</option>
-            <option value="accessoires">Accessoires</option>
-            <option value="maison">Maison</option>
-          </select>
-        </div>
-        <div id="catalogue" class="grille"></div>
+        <h2>Catalogue</h2>
+        <input id="recherche" type="search" placeholder="Rechercher un produit" />
+        <select id="filtre-categorie">
+          <option value="toutes">Toutes</option>
+          <option value="vetements">Vêtements</option>
+          <option value="chaussures">Chaussures</option>
+          <option value="accessoires">Accessoires</option>
+          <option value="maison">Maison</option>
+        </select>
+        <select id="tri">
+          <option value="aucun">Ordre du catalogue</option>
+          <option value="prix-croissant">Prix croissant</option>
+          <option value="prix-decroissant">Prix décroissant</option>
+          <option value="nom">Nom (A à Z)</option>
+        </select>
+        <div id="catalogue"></div>
       </section>
-      <aside class="panier">
+      <aside>
         <h2>Mon panier</h2>
+        <p id="panier-vide">Votre panier est vide.</p>
         <ul id="lignes-panier"></ul>
-        <p class="total">Total : <strong id="total">0 F CFA</strong></p>
+        <button id="vider-panier" type="button">Vider le panier</button>
+        <form id="form-promo">
+          <label>Code promo <input id="code-promo" type="text" /></label>
+          <button type="submit">Appliquer</button>
+        </form>
+        <p id="message-promo"></p>
+        <p>Sous-total : <span id="sous-total"></span></p>
+        <p>Remise : <span id="remise"></span></p>
+        <p>Livraison : <span id="livraison"></span></p>
+        <p>Total : <strong id="total"></strong></p>
       </aside>
     </main>
     <script type="module" src="/src/main.ts"></script>

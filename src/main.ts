@@ -1,7 +1,13 @@
 import "./style.css";
 import { catalogue } from "./catalogue.ts";
 import { formatPrix } from "./outils.ts";
-import { ajouterAuPanier, nombreArticles, retirerDuPanier, totalPanier } from "./panier.ts";
+import {
+  ajouterAuPanier,
+  diminuerQuantite,
+  nombreArticles,
+  retirerDuPanier,
+  totalPanier,
+} from "./panier.ts";
 import type { LignePanier, Produit } from "./types.ts";
 
 function trouver<T extends HTMLElement>(selecteur: string): T {
@@ -18,8 +24,41 @@ const zoneTotal = trouver<HTMLElement>("#total");
 const compteur = trouver<HTMLSpanElement>("#compteur");
 const champRecherche = trouver<HTMLInputElement>("#recherche");
 const filtreCategorie = trouver<HTMLSelectElement>("#filtre-categorie");
+const messageVide = trouver<HTMLParagraphElement>("#panier-vide");
+const boutonVider = trouver<HTMLButtonElement>("#vider-panier");
 
-let panier: LignePanier[] = [];
+const CLE_PANIER = "mini-boutique-panier";
+
+function chargerPanier(): LignePanier[] {
+  try {
+    const brut = localStorage.getItem(CLE_PANIER);
+    if (!brut) return [];
+    const donnees: unknown = JSON.parse(brut);
+    if (!Array.isArray(donnees)) return [];
+    const lignes: LignePanier[] = [];
+    for (const item of donnees) {
+      if (typeof item !== "object" || item === null) continue;
+      const { id, quantite } = item as { id?: unknown; quantite?: unknown };
+      const produit = catalogue.find((p) => p.id === id);
+      if (produit && typeof quantite === "number" && quantite > 0) {
+        lignes.push({ produit, quantite });
+      }
+    }
+    return lignes;
+  } catch {
+    return [];
+  }
+}
+
+let panier: LignePanier[] = chargerPanier();
+
+function sauvegarderPanier(): void {
+  const donnees = panier.map((ligne) => ({
+    id: ligne.produit.id,
+    quantite: ligne.quantite,
+  }));
+  localStorage.setItem(CLE_PANIER, JSON.stringify(donnees));
+}
 
 function creerCarte(produit: Produit): HTMLElement {
   const carte = document.createElement("article");
@@ -50,24 +89,40 @@ function afficherCatalogue(): void {
   const categorie = filtreCategorie.value;
   const produitsFiltres = catalogue.filter((produit) => {
     const correspondRecherche = produit.nom.toLowerCase().includes(texte);
-    const correspondCategorie = categorie === "toutes" || produit.categorie === categorie;
+    const correspondCategorie =
+      categorie === "toutes" || produit.categorie === categorie;
     return correspondRecherche && correspondCategorie;
   });
   zoneCatalogue.replaceChildren(...produitsFiltres.map(creerCarte));
 }
 
+function creerBouton(texte: string, action: () => void): HTMLButtonElement {
+  const bouton = document.createElement("button");
+  bouton.type = "button";
+  bouton.textContent = texte;
+  bouton.addEventListener("click", action);
+  return bouton;
+}
+
 function creerLignePanier(ligne: LignePanier): HTMLLIElement {
   const li = document.createElement("li");
   const texte = document.createElement("span");
-  texte.textContent = `${ligne.quantite} x ${ligne.produit.nom} : ${formatPrix(ligne.produit.prix * ligne.quantite)}`;
-  const bouton = document.createElement("button");
-  bouton.type = "button";
-  bouton.textContent = "Retirer";
-  bouton.addEventListener("click", () => {
+  texte.textContent = `${ligne.produit.nom} : ${formatPrix(ligne.produit.prix * ligne.quantite)}`;
+  const boutonMoins = creerBouton("-", () => {
+    panier = diminuerQuantite(panier, ligne.produit.id);
+    afficherPanier();
+  });
+  const quantite = document.createElement("span");
+  quantite.textContent = String(ligne.quantite);
+  const boutonPlus = creerBouton("+", () => {
+    panier = ajouterAuPanier(panier, ligne.produit);
+    afficherPanier();
+  });
+  const boutonRetirer = creerBouton("Retirer", () => {
     panier = retirerDuPanier(panier, ligne.produit.id);
     afficherPanier();
   });
-  li.append(texte, bouton);
+  li.append(texte, boutonMoins, quantite, boutonPlus, boutonRetirer);
   return li;
 }
 
@@ -75,9 +130,18 @@ function afficherPanier(): void {
   listePanier.replaceChildren(...panier.map(creerLignePanier));
   zoneTotal.textContent = formatPrix(totalPanier(panier));
   compteur.textContent = String(nombreArticles(panier));
+  messageVide.hidden = panier.length > 0;
+  boutonVider.hidden = panier.length === 0;
+  sauvegarderPanier();
 }
+
+boutonVider.addEventListener("click", () => {
+  panier = [];
+  afficherPanier();
+});
 
 champRecherche.addEventListener("input", afficherCatalogue);
 filtreCategorie.addEventListener("change", afficherCatalogue);
+
 afficherCatalogue();
 afficherPanier();
