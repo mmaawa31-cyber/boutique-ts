@@ -50,7 +50,7 @@ function afficherCatalogue(): void {
   const categorie = filtreCategorie.value;
   const produitsFiltres = catalogue.filter((produit) => {
     const correspondRecherche = produit.nom.toLowerCase().includes(texte);
-    const correspondCategorie = categorie === "Toutes" || produit.categorie === categorie;
+    const correspondCategorie = categorie === "toutes" || produit.categorie === categorie;
     return correspondRecherche && correspondCategorie;
   });
   zoneCatalogue.replaceChildren(...produitsFiltres.map(creerCarte));
