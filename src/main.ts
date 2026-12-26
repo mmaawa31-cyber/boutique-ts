@@ -3,7 +3,7 @@ import { catalogue } from "./catalogue.ts";
 import { formatPrix } from "./outils.ts";
 import {
   ajouterAuPanier,
-  diminuerQuantite,
+  changerQuantite,
   nombreArticles,
   quantiteDans,
   retirerDuPanier,
@@ -119,15 +119,16 @@ function creerLignePanier(ligne: LignePanier): HTMLLIElement {
   const texte = document.createElement("span");
   texte.textContent = `${ligne.produit.nom} : ${formatPrix(ligne.produit.prix * ligne.quantite)}`;
   const boutonMoins = creerBouton("-", () => {
-    panier = diminuerQuantite(panier, ligne.produit.id);
+    panier = changerQuantite(panier, ligne.produit.id, -1);
     afficherPanier();
   });
   const quantite = document.createElement("span");
   quantite.textContent = String(ligne.quantite);
   const boutonPlus = creerBouton("+", () => {
-    panier = ajouterAuPanier(panier, ligne.produit);
+    panier = changerQuantite(panier, ligne.produit.id, 1);
     afficherPanier();
   });
+  boutonPlus.disabled = ligne.quantite >= ligne.produit.stock;
   const boutonRetirer = creerBouton("Retirer", () => {
     panier = retirerDuPanier(panier, ligne.produit.id);
     afficherPanier();
