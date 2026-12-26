@@ -12,3 +12,4 @@ export interface LignePanier {
   produit: Produit;
   quantite: number;
 }
+export type Tri = "aucun" | "prix-croissant" | "prix-decroissant" | "nom";

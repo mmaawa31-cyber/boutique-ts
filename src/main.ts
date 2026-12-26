@@ -1,3 +1,5 @@
+import { estTri, trierProduits } from "./outils.ts";
+import type { Tri } from "./types.ts";
 import "./style.css";
 import { catalogue } from "./catalogue.ts";
 import { formatPrix } from "./outils.ts";
@@ -93,7 +95,17 @@ function creerCarte(produit: Produit): HTMLElement {
   carte.append(titre, prix, stock, bouton);
   return carte;
 }
-
+const choixTri = document.querySelector<HTMLSelectElement>("#tri");
+if (!choixTri) {
+  throw new Error("Élément #tri introuvable");
+}
+let tri: Tri = "aucun";
+choixTri.addEventListener("change", () => {
+  if (estTri(choixTri.value)) {
+    tri = choixTri.value;
+    afficherCatalogue();
+  }
+});
 function afficherCatalogue(): void {
   const texte = champRecherche.value.trim().toLowerCase();
   const categorie = filtreCategorie.value;
@@ -103,7 +115,7 @@ function afficherCatalogue(): void {
       categorie === "toutes" || produit.categorie === categorie;
     return correspondRecherche && correspondCategorie;
   });
-  zoneCatalogue.replaceChildren(...produitsFiltres.map(creerCarte));
+  zoneCatalogue.replaceChildren(...trierProduits(produitsFiltres, tri).map(creerCarte));
 }
 
 function creerBouton(texte: string, action: () => void): HTMLButtonElement {
