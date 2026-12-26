@@ -29,3 +29,50 @@ export function trierProduits(produits: Produit[], tri: Tri): Produit[] {
       return produits;
   }
 }
+import type { LignePanier } from "./types.ts";
+
+export function panierVersTexte(panier: LignePanier[]): string {
+  return JSON.stringify(
+    panier.map((ligne) => ({ id: ligne.produit.id, quantite: ligne.quantite })),
+  );
+}
+
+export function texteVersPanier(
+  texte: string | null,
+  catalogue: Produit[],
+): LignePanier[] {
+  if (texte === null) {
+    return [];
+  }
+  let donnees: unknown;
+  try {
+    donnees = JSON.parse(texte);
+  } catch {
+    return [];
+  }
+  if (!Array.isArray(donnees)) {
+    return [];
+  }
+  const panier: LignePanier[] = [];
+  for (const entree of donnees) {
+    if (typeof entree !== "object" || entree === null) {
+      continue;
+    }
+    if (!("id" in entree) || !("quantite" in entree)) {
+      continue;
+    }
+    const { id, quantite } = entree;
+    if (typeof id !== "number" || typeof quantite !== "number") {
+      continue;
+    }
+    const produit = catalogue.find((p) => p.id === id);
+    if (!produit || produit.stock === 0 || quantite <= 0) {
+      continue;
+    }
+    panier.push({
+      produit,
+      quantite: Math.min(Math.floor(quantite), produit.stock),
+    });
+  }
+  return panier;
+}

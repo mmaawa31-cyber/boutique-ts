@@ -10,7 +10,6 @@ import {
   nombreArticles,
   quantiteDans,
   retirerDuPanier,
-  totalPanier,
 } from "./panier.ts";
 import type { LignePanier, Produit } from "./types.ts";
 
@@ -46,7 +45,7 @@ formPromo.addEventListener("submit", (evenement) => {
   afficherPanier();
 });
 
-const CLE_PANIER = "mini-boutique-panier";
+const CLE_PANIER = "boutique-panier";
 
 function chargerPanier(): LignePanier[] {
   try {
