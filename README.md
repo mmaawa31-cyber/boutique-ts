@@ -15,6 +15,8 @@ Puis ouvrir http://localhost:5173
 - Recherche par nom et filtre par catégorie
 - Panier : ajouter, retirer, compteur et total en francs CFA
 - Bouton désactivé pour les produits épuisés
+- Code promo
+- Panier conservé après rechargement (localStorage)
 
 ## Structure
 
@@ -23,3 +25,7 @@ Puis ouvrir http://localhost:5173
 - src/outils.ts : formatage des prix
 - src/panier.ts : logique du panier
 - src/main.ts : affichage et interactions
+## Vérifier
+
+npm test
+npm run build
